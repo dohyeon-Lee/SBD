@@ -1,0 +1,38 @@
+# Diffusion Policy pretraining on LIBERO-90
+# No task index / language conditioning — obs history -> action chunk only
+
+dataset:
+  repo_id: IPEC-COMMUNITY/libero_90_no_noops_lerobot
+  root: /scratch/mdorazi/lerobot/libero/libero_90
+  video_backend: pyav
+
+policy:
+  type: diffusion
+  device: cuda
+  use_amp: true
+  push_to_hub: false
+
+  # Temporal settings
+  n_obs_steps: 5       # 5 frames @ 20fps = 1 second history
+  horizon: 16          # UNet prediction length
+  n_action_steps: 8    # actual action chunk executed
+
+  # UNet architecture
+  down_dims: [512, 1024, 2048]
+
+# Training
+batch_size: 64
+steps: 200000
+num_workers: 4
+seed: 42
+
+# Logging & checkpointing
+log_freq: 200
+save_freq: 20000
+eval_freq: 0
+
+output_dir: /scratch/mdorazi/lerobot/outputs/dp_libero90_pretrain
+
+wandb:
+  enable: true
+  project: lerobot_libero
